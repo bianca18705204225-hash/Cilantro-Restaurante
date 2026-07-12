@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cilantro 里斯本餐厅</title>
+    <style>
+        :root {
+            --dark: #1c1c1c;
+            --gold: #b89b6c;
+            --cream: #f9f6f0;
+            --text: #3a3a3a;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* 导航栏 */
+        nav {
+            background: var(--dark);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .nav-links {
+            display: flex;
+            gap: 5px;
+        }
+        .nav-links a {
+            color: #fff;
+            font-weight: 500;
+            padding: 10px 20px;
+            border-radius: 30px;
+            transition: 0.3s;
+            font-size: 15px;
+            letter-spacing: 0.5px;
+        }
+        .nav-links a:hover {
+            background: var(--gold);
+            color: #111;
+        }
+        .lang-switch {
+            display: flex;
+            gap: 5px;
+        }
+        .lang-switch button {
+            background: transparent;
+            color: #ccc;
+            border: 1px solid #555;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 14px;
+        }
+        .lang-switch button:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+        }
+        .lang-switch button.active-lang {
+            background: var(--gold);
+            color: #111;
+            border-color: var(--gold);
+        }
+
+        /* 页面显示控制 */
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .page.active-page {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 顶部大图 */
+        .hero {
+            background: url('https://pic1.imgdb.cn/item/6a5381254893f89183bacdcc.jpg') center/cover no-repeat;
+            height: 450px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.45);
+        }
+        .hero h1 {
+            position: relative;
+            z-index: 1;
+            color: #fff;
+            font-size: 60px;
+            font-weight: 300;
+            letter-spacing: 8px;
+            text-shadow: 2px 2px 15px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 15px 50px;
+            backdrop-filter: blur(0px);
+        }
+
+        /* 通用卡片 */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        h2 {
+            font-weight: 300;
+            font-size: 32px;
+            color: var(--dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--gold);
+            display: inline-block;
+        }
+
+        /* 菜单卡片 */
+        .menu-category {
+            margin-bottom: 30px;
+        }
+        .menu-category h3 {
+            font-weight: 400;
+            font-size: 22px;
+            color: var(--gold);
+            margin-bottom: 15px;
+        }
+        .dish-card {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dashed #e0d5c7;
+        }
+        .dish-card:last-child {
+            border-bottom: none;
+        }
+        .dish-img {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-right: 20px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        }
+        .dish-info {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+        }
+        .dish-name {
+            font-weight: 400;
+        }
+        .price {
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 20px;
+        }
+
+        /* 预订表单 */
+        .reservation-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--gold);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(184,155,108,0.2);
+        }
+        .btn-submit {
+            background: var(--gold);
+            color: #111;
+            border: none;
+            padding: 14px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+        .btn-submit:hover {
+            background: #a58b5a;
+            color: white;
+        }
+
+        /* 联系方式 */
+        .contact-info p {
+            margin: 8px 0;
+            font-size: 17px;
+        }
+
+        footer {
+            background: var(--dark);
+            color: #aaa;
+            text-align: center;
+            padding: 25px;
+            margin-top: 40px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 700px) {
+            nav {
+                flex-direction: column;
+                gap: 10px;
+            }
+            .hero h1 {
+                font-size: 36px;
+                padding: 10px 30px;
+            }
+            .dish-card {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .dish-img {
+                width: 100%;
+                height: 180px;
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== 导航栏 ========== -->
+    <nav>
+        <div class="nav-links">
+            <a href="#" onclick="showPage('home'); return false;">🏠 <span data-translate="navHome">主页</span></a>
+            <a href="#" onclick="showPage('menu'); return false;">📋 <span data-translate="navMenu">菜单</span></a>
+            <a href="#" onclick="showPage('reserve'); return false;">📅 <span data-translate="navReserve">预订</span></a>
+        </div>
+        <div class="lang-switch">
+            <button onclick="setLanguage('zh')" id="btn-zh">中文</button>
+            <button onclick="setLanguage('en')" id="btn-en">English</button>
+            <button onclick="setLanguage('pt')" id="btn-pt">Português</button>
+        </div>
+    </nav>
+
+    <!-- ========== 主页 ========== -->
+    <div id="home-page" class="page active-page">
+        <div class="hero">
+            <h1 data-translate="restaurantName">Cilantro</h1>
+        </div>
+        <div class="container">
+            <div class="card">
+                <h2 data-translate="aboutTitle">关于我们</h2>
+                <p data-translate="aboutText">在里斯本的心脏地带，Cilantro 将葡萄牙传统与当代创意完美融合。主厨选材于本地新鲜食材，用细腻的手法呈现大西洋的深邃与土地的丰饶。每一道菜，都是对葡萄牙美食文化的深情致敬。</p>
+                <p style="margin-top:15px;">⏰ <span data-translate="openingHours">营业时间：周二至周六 19:00 - 23:00</span></p>
+            </div>
+
+            <div class="card">
+                <h2 data-translate="recommendTitle">🔥 主厨推荐</h2>
+                <div class="dish-card">
+                    <img class="dish-img" src="https://pic1.imgdb.cn/item/6a5381604893f89183bace02.jpg" alt="金枪鱼">
+                    <div class="dish-info">
+                        <span class="dish-name" data-translate="rec1">🐟 香煎金枪鱼</span>
+                        <span class="price">€34</span>
+                    </div>
+                </div>
+                <div class="dish-card">
+                    <img class="dish-img" src="https://pic1.imgdb.cn/item/6a5381614893f89183bace03.jpg" alt="鸭胸肉">
+                    <div class="dish-info">
+                        <span class="dish-name" data-translate="rec2">🦆 脆皮鸭胸肉</span>
+                        <span class="price">€26</span>
+                    </div>
+                </div>
+                <div class="dish-card">
+                    <img class="dish-img" src="https://pic1.imgdb.cn/item/6a53815f4893f89183bacdfe.jpg" alt="巧克力榛子">
+                    <div class="dish-info">
+                        <span class="dish-name" data-translate="rec3">🍫 熔岩巧克力配榛子</span>
+                        <span class="price">€12</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card contact-info">
+                <h2 data-translate="contactTitle">📍 找到我们</h2>
+                <p><span data-translate="address">Rua das Flores, 12, 1200-195 Lisboa, Portugal</span></p>
+                <p>📞 <span data-translate="phone">+351 213 456 789</span></p>
+                <p>✉️ <span data-translate="email">info@cilantro.pt</span></p>
+                <div style="margin-top:20px; border-radius:12px; overflow:hidden; box-shadow:0 4px 10px rgba(0,0,0,0.1);">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3113.058354845133!2d-9.1434!3d38.7089!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd19347a3c7b1f0b%3A0x9c6f1b4a3e1e0b7!2sChiado%2C%20Lisboa!5e0!3m2!1szh-CN!2spt!4v1615000000000" 
+                        width="100%" height="250" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 菜单页 ========== -->
+    <div id="menu-page" class="page">
+        <div class="container">
+            <h1 style="text-align:center; font-weight:300; margin-bottom:30px;" data-translate="menuTitle">🍽️ 品味菜单</h1>
+
+            <div class="card">
+                <div class="menu-category">
+                    <h3 data-translate="starterCat">前菜</h3>
+                    <div class="dish-card">
+                        <img class="dish-img" src="https://pic1.imgdb.cn/item/6a5381604893f89183bace00.jpg" alt="香肠球">
+                        <div class="dish-info"><span data-translate="s1">🐙 酥脆香肠球</span><span class="price">€18</span></div>
+                    </div>
+                    <div class="dish-card">
+                        <img class="dish-img" src="https://pic1.imgdb.cn/item/6a53815f4893f89183bacdff.jpg" alt="汤">
+                        <div class="dish-info"><span data-translate="s2">🥣 葡萄牙传统番茄肉汤</span><span class="price">€9</span></div>
+                    </div>
+                </div>
+
+                <div class="menu-category">
+                    <h3 data-translate="mainCat">主菜</h3>
+                    <div class="dish-card">
+                        <img class="dish-img" src="https://pic1.imgdb.cn/item/6a5381604893f89183bace02.jpg" alt="金枪鱼">
+                        <div class="dish-info"><span data-translate="m1">🐟 香煎金枪鱼</span><span class="price">€34</span></div>
+                    </div>
+                    <div class="dish-card">
+                        <img class="dish-img" src="https://pic1.imgdb.cn/item/6a5381614893f89183bace03.jpg" alt="脆皮鸭">
+                        <div class="dish-info"><span data-translate="m2">🦆  脆皮鸭胸肉</span><span class="price">€26</span></div>
+                    </div>
+                    <div class="dish-card">
+                        <img class="dish-img" src="https://pic1.imgdb.cn/item/6a5381604893f89183bace01.jpg" alt="沙丁鱼">
+                        <div class="dish-info"><span data-translate="m3">🐟 香煎沙丁鱼</span><span class="price">€24</span></div>
+                    </div>
+                </div>
+
+                <div class="menu-category">
+                    <h3 data-translate="dessertCat">甜点</h3>
+                    <div class="dish-card">
+                        <img class="dish-img" src="https://pic1.imgdb.cn/item/6a53815f4893f89183bacdfe.jpg" alt="熔岩蛋糕">
+                        <div class="dish-info"><span data-translate="d1">🍫 熔岩巧克力配榛子</span><span class="price">€12</span></div>
+                    </div>
+                  </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 预订页 ========== -->
+    <div id="reserve-page" class="page">
+        <div class="container">
+            <div class="card reservation-form">
+                <h2 data-translate="reserveTitle" style="display:block; text-align:center; border:none;">📅 在线预订</h2>
+                <form id="bookingForm" onsubmit="handleBooking(event)">
+                    <div class="form-group">
+                        <label data-translate="formName">姓名</label>
+                        <input type="text" required placeholder="您的姓名">
+                    </div>
+                    <div class="form-group">
+                        <label data-translate="formEmail">邮箱</label>
+                        <input type="email" required placeholder="your@email.com">
+                    </div>
+                    <div class="form-group">
+                        <label data-translate="formDate">日期</label>
+                        <input type="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label data-translate="formTime">时间</label>
+                        <select required>
+                            <option value="">请选择时间</option>
+                            <option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option><option>21:00</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-translate="formGuests">人数</label>
+                        <select required>
+                            <option value="">请选择人数</option>
+                            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6+</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-translate="formNotes">特殊需求</label>
+                        <textarea rows="3" placeholder="过敏原、庆祝场合等..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-submit" data-translate="submitBtn">提交预订请求</button>
+                </form>
+                <p style="text-align:center; margin-top:15px; color:#888;" data-translate="reserveNote">我们会在24小时内通过邮件确认您的预订。</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2025 Cilantro | <span data-translate="footer">里斯本 · 葡萄牙</span>
+    </footer>
+
+    <!-- ========== 翻译 & 页面切换 JS ========== -->
+    <script>
+        // 三语字典
+        const translations = {
+            zh: {
+                navHome: "主页", navMenu: "菜单", navReserve: "预订",
+                restaurantName: "Cilantro",
+                aboutTitle: "关于我们",
+                aboutText: "在里斯本的心脏地带，Cilantro 将葡萄牙传统与当代创意完美融合。主厨选材于本地新鲜食材，用细腻的手法呈现大西洋的深邃与土地的丰饶。每一道菜，都是对葡萄牙美食文化的深情致敬。",
+                openingHours: "营业时间：周三至周六 19:00 - 22:00",
+                recommendTitle: "🔥 主厨推荐",
+                rec1: "🐟 香煎金枪鱼", rec2: "🦆脆皮鸭胸肉", rec3: "🍫 熔岩巧克力配榛子",
+                contactTitle: "📍 找到我们",
+                address: "Rua das Flores, 12, 1200-195 Lisboa, Portugal",
+                phone: "+351 245 906 184", email: "info@cilantro.pt",
+                menuTitle: "🍽️ 品味菜单",
+                starterCat: "前菜", s1: "🐙 香肠球",  s2: "🥣 葡萄牙传统番茄肉汤",
+                mainCat: "主菜", m1: "🐟 香煎金枪鱼", m2: "🦆 脆皮鸭胸肉", m3: "🐟 香煎沙丁鱼",
+                dessertCat: "甜点", d1: "🍫 熔岩巧克力配榛子",
+                reserveTitle: "📅 在线预订",
+                formName: "姓名", formEmail: "邮箱", formDate: "日期", formTime: "时间", formGuests: "人数", formNotes: "特殊需求",
+                submitBtn: "提交预订请求", reserveNote: "我们会在24小时内通过邮件确认您的预订。",
+                footer: "里斯本 · 葡萄牙"
+            },
+            en: {
+                navHome: "Home", navMenu: "Menu", navReserve: "Reserve",
+                restaurantName: "Cilantro",
+                aboutTitle: "About Us",
+                aboutText: "In the heart of Lisbon, Cilantro blends Portuguese tradition with contemporary creativity. Our chef sources local, fresh ingredients to express the depth of the Atlantic and the richness of the land. Every dish is a tribute to Portuguese gastronomy.",
+                openingHours: "Opening Hours: Wed-Sat 19:00 - 22:00",
+                recommendTitle: "🔥 Chef's Picks",
+                rec1: "🐟 Pan-Seared Tuna", rec2: "🦆 Crispy Skin Duck Breast", rec3: "🍫 Lava chocolate with hazelnuts",
+                contactTitle: "📍 Find Us",
+                address: "Rua das Flores, 12, 1200-195 Lisboa, Portugal",
+                phone: "+351 245 906 184", email: "info@cilantro.pt",
+                menuTitle: "🍽️ Tasting Menu",
+                starterCat: "Starters", s1: "🐙 Crispy Sausage Balls",  s2: "🥣 Traditional Portuguese tomato meat soup",
+                mainCat: "Mains", m1: "🐟 Pan-Seared Tuna", m2: "🦆 Crispy Skin Duck Breast", m3: "🐟 Pan-seared Cod with Chickpea Purée",
+                dessertCat: "Desserts", d1: "🍫 Lava chocolate with hazelnuts",
+                reserveTitle: "📅 Online Reservation",
+                formName: "Name", formEmail: "Email", formDate: "Date", formTime: "Time", formGuests: "Guests", formNotes: "Special Requests",
+                submitBtn: "Submit Reservation", reserveNote: "We will confirm your reservation via email within 24 hours.",
+                footer: "Lisbon · Portugal"
+            },
+            pt: {
+                navHome: "Início", navMenu: "Menu", navReserve: "Reservar",
+                restaurantName: "Cilantro",
+                aboutTitle: "Sobre Nós",
+                aboutText: "No coração de Lisboa, o Cilantro combina a tradição portuguesa com a criatividade contemporânea. O nosso chef utiliza ingredientes frescos locais para expressar a profundidade do Atlântico e a riqueza da terra. Cada prato é uma homenagem à gastronomia portuguesa.",
+                openingHours: "Horário: Qua-Sáb 19:00 - 22:00",
+                recommendTitle: "🔥 Sugestões do Chef",
+                rec1: "🐟 Atum Selado na Frigideira", rec2: "🦆 Peito de pato com pele crocante", rec3: "🍫 Bolo lava de chocolate com avelãs",
+                contactTitle: "📍 Encontre-nos",
+                address: "Rua das Flores, 12, 1200-195 Lisboa, Portugal",
+                phone: "+351 245 906 184", email: "info@cilantro.pt",
+                menuTitle: "🍽️ Menu de Degustação",
+                starterCat: "Entradas", s1: "🐙 Bolinho de salsicha crocante",  s2: "🥣Sopa de carne y tomate tradicional portuguesa",
+                mainCat: "Pratos Principais", m1: "🐟 Atum Selado na Frigideira", m2: "🦆 Peito de pato com pele crocante", m3: "🐟 Sardinhas fritas na frigideira",
+                dessertCat: "Sobremesas", d1: "🍫 Bolo lava de chocolate com avelãs",                 reserveTitle: "📅 Reserva Online",
+                formName: "Nome", formEmail: "E-mail", formDate: "Data", formTime: "Hora", formGuests: "Pessoas", formNotes: "Pedidos Especiais",
+                submitBtn: "Enviar Reserva", reserveNote: "Confirmaremos a sua reserva por e-mail em 24 horas.",
+                footer: "Lisboa · Portugal"
+            }
+        };
+
+        let currentLang = 'zh';
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            const target = document.getElementById(pageName + '-page');
+            if (target) target.classList.add('active-page');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-switch button').forEach(btn => btn.classList.remove('active-lang'));
+            document.getElementById('btn-' + lang).classList.add('active-lang');
+
+            document.querySelectorAll('[data-translate]').forEach(el => {
+                const key = el.getAttribute('data-translate');
+                if (translations[lang] && translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+
+            document.title = translations[lang].restaurantName || 'Cilantro';
+            // 处理输入框 placeholder 的翻译（因为不在 textContent 里）
+            document.querySelectorAll('input[placeholder]').forEach(input => {
+                const placeholderKey = input.getAttribute('data-translate-placeholder');
+                if (placeholderKey && translations[lang][placeholderKey]) {
+                    input.placeholder = translations[lang][placeholderKey];
+                }
+            });
+        }
+
+        // 预订表单处理（模拟）
+        function handleBooking(event) {
+            event.preventDefault();
+            alert(currentLang === 'zh' ? '感谢您的预订请求，我们将尽快确认！' : 
+                  currentLang === 'pt' ? 'Obrigado pela sua reserva, confirmaremos em breve!' :
+                  'Thank you for your reservation request, we will confirm shortly!');
+        }
+
+        window.onload = () => {
+            setLanguage('zh');
+            showPage('home');
+        };
+    </script>
+</body>
+</html>
